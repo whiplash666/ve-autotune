@@ -12,9 +12,13 @@ jobs:
           python-version: "3.12"
       - run: python -m pip install -r requirements.txt pyinstaller
       - run: python -m pytest -q
-      - run: pyinstaller --onefile --console --name ve_autotune ve_autotune/__main__.py
-      - run: pyinstaller --onefile --windowed --name ve_autotune_gui ve_autotune/gui_main.py
+      - run: pyinstaller --onedir --console --noconfirm --collect-all lxml --name ve_autotune ve_autotune/__main__.py
+      - run: pyinstaller --onedir --windowed --noconfirm --collect-all lxml --name ve_autotune_gui ve_autotune/gui_main.py
+      - name: Download VC++ runtime
+        run: Invoke-WebRequest https://aka.ms/vs/17/release/vc_redist.x64.exe -OutFile installer/vc_redist.x64.exe
+      - name: Build installer
+        run: iscc installer/ve_autotune.iss
       - uses: actions/upload-artifact@v4
         with:
-          name: ve_autotune-windows
-          path: dist/*.exe
+          name: ve_autotune-installer
+          path: installer_out/ve_autotune_setup.exe
