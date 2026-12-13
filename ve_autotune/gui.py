@@ -29,7 +29,7 @@ LIVE_CHANNEL_LABELS = [
     ("RPMValue", "RPM"),
     ("MAPValue", "MAP (kPa)"),
     ("TPSValue", "TPS (%)"),
-    ("lambdaValue", "Lambda (AFR = ×14,7, tylko podgląd)"),
+    ("lambdaValue", "Lambda"),
     ("coolant", "Płyn chłodzący (°C)"),
     ("intake", "Powietrze dolotowe (°C)"),
     ("VBatt", "Napięcie akumulatora (V)"),
