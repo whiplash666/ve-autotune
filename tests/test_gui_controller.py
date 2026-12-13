@@ -1,5 +1,6 @@
 import itertools
 import time
+import pytest
 
 from ve_autotune.config import Config
 from ve_autotune.gui_controller import DoneMsg, ErrorMsg, LogController, SampleMsg
@@ -182,3 +183,17 @@ def test_log_controller_reports_error_when_run_raises(monkeypatch, tmp_path):
 
     assert any(isinstance(m, ErrorMsg) for m in collected)
     assert any(isinstance(m, DoneMsg) for m in collected)
+
+
+def test_lambda_to_afr_uses_gasoline_stoich_by_default():
+    from ve_autotune.gui_controller import lambda_to_afr
+
+    assert lambda_to_afr(1.0) == pytest.approx(14.7)
+    assert lambda_to_afr(1.5181) == pytest.approx(22.3, abs=0.05)
+
+
+def test_format_preview_shows_afr_next_to_lambda():
+    from ve_autotune.gui_controller import format_preview_lambda_afr
+
+    assert format_preview_lambda_afr(1.5181) == "1.518  (AFR 22.3)"
+    assert format_preview_lambda_afr(0.5003000000000001) == "0.500  (AFR 7.4)"

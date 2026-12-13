@@ -109,3 +109,15 @@ class LogController:
             except queue.Empty:
                 break
         return messages
+
+
+# Live-preview helpers (display only -- never written to the CSV log).
+STOICH_GASOLINE = 14.7
+
+
+def lambda_to_afr(lambda_value: float, stoich: float = STOICH_GASOLINE) -> float:
+    return lambda_value * stoich
+
+
+def format_preview_lambda_afr(lambda_value: float) -> str:
+    return f"{lambda_value:.3f}  (AFR {lambda_to_afr(lambda_value):.1f})"

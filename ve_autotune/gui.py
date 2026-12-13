@@ -15,14 +15,20 @@ from tkinter import filedialog, messagebox, ttk
 
 from ve_autotune.cli import list_available_ports
 from ve_autotune.config import Config
-from ve_autotune.gui_controller import DoneMsg, ErrorMsg, LogController, SampleMsg
+from ve_autotune.gui_controller import (
+    DoneMsg,
+    ErrorMsg,
+    LogController,
+    SampleMsg,
+    format_preview_lambda_afr,
+)
 from ve_autotune.tuning import TuneResult, run_tune
 
 LIVE_CHANNEL_LABELS = [
     ("RPMValue", "RPM"),
     ("MAPValue", "MAP (kPa)"),
     ("TPSValue", "TPS (%)"),
-    ("lambdaValue", "Lambda"),
+    ("lambdaValue", "Lambda (AFR = ×14,7, tylko podgląd)"),
     ("coolant", "Płyn chłodzący (°C)"),
     ("intake", "Powietrze dolotowe (°C)"),
     ("VBatt", "Napięcie akumulatora (V)"),
@@ -278,7 +284,11 @@ class App(tk.Tk):
             if isinstance(msg, SampleMsg):
                 for key, var in self._channel_value_vars.items():
                     if key in msg.row:
-                        var.set(str(msg.row[key]))
+                        var.set(
+                            format_preview_lambda_afr(msg.row[key])
+                            if key == "lambdaValue"
+                            else str(msg.row[key])
+                        )
                 self._sample_count += 1
                 self._sample_count_var.set(f"Próbek: {self._sample_count}")
             elif isinstance(msg, ErrorMsg):
