@@ -68,8 +68,22 @@ class TSProtocol:
                 reset()
             raise
 
+    def _ok_data(self, command: bytes) -> bytes:
+        """Send `command` and return the reply data after its status byte.
+
+        Verified on a real rusEFI (mre_f4, over Bluetooth): every reply
+        payload starts with a status byte, 0x00 = OK; anything else (e.g.
+        0x84 = out of range, 0x83 = unrecognized command) is an error.
+        """
+        payload = self._request(command)
+        if not payload:
+            raise FrameError("empty reply from ECU")
+        if payload[0] != 0:
+            raise FrameError(f"ECU rejected command {command[:1]!r} with status 0x{payload[0]:02x}")
+        return payload[1:]
+
     def connect(self) -> str:
-        return self._request(b"S").decode()
+        return self._ok_data(b"S").rstrip(b"\x00").decode()
 
     def read_output_channels(self, channels: dict[str, ChannelDef]) -> dict[str, float]:
         # Read only as many bytes as the requested channels actually need
@@ -82,19 +96,21 @@ class TSProtocol:
             (ch.offset + channel_width(ch) for ch in channels.values()), default=0
         )
         count = min(max(needed, 1), 2248)
-        command = b"O" + offset.to_bytes(2, "big") + count.to_bytes(2, "big")
-        block = self._request(command)
+        # offset/count are little-endian (the ini's `endianness = little`);
+        # a real rusEFI answers big-endian ones with status 0x84.
+        command = b"O" + offset.to_bytes(2, "little") + count.to_bytes(2, "little")
+        block = self._ok_data(command)
         return {name: decode_channel(block, channel) for name, channel in channels.items()}
 
     def read_page_u32(self, page: int, offset: int) -> int:
         # mainController.ini: pageReadCommand = "R%2i%2o%2c" -- 2-byte page
-        # identifier, 2-byte offset, 2-byte count (all big-endian per the
-        # msEnvelope framing convention).
+        # identifier, 2-byte offset, 2-byte count, all little-endian
+        # (verified against a real ECU, like the 'O' command).
         command = (
             b"R"
-            + page.to_bytes(2, "big")
-            + offset.to_bytes(2, "big")
-            + (4).to_bytes(2, "big")
+            + page.to_bytes(2, "little")
+            + offset.to_bytes(2, "little")
+            + (4).to_bytes(2, "little")
         )
-        payload = self._request(command)
-        return int.from_bytes(payload[0:4], "big")
+        data = self._ok_data(command)
+        return int.from_bytes(data[0:4], "little")
