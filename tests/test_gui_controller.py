@@ -210,3 +210,14 @@ def test_format_preview_value_rounds_each_channel_for_display():
     assert format_preview_value("VBatt", 12.706) == "12.71"
     assert format_preview_value("lambdaValue", 1.5181) == "1.518  (AFR 22.3)"
     assert format_preview_value("unknownChannel", 1.23456789) == "1.23456789"
+
+
+def test_dialog_options_use_the_right_extension_per_file_kind():
+    from ve_autotune.gui_controller import dialog_options
+
+    assert dialog_options("csv")["defaultextension"] == ".csv"
+    assert dialog_options("msq")["defaultextension"] == ".msq"
+    assert dialog_options("ini")["defaultextension"] == ".ini"
+    assert ("CSV", "*.csv") in dialog_options("csv")["filetypes"]
+    assert ("MSQ", "*.msq") in dialog_options("msq")["filetypes"]
+    assert dialog_options("msq")["filetypes"][-1] == ("Wszystkie pliki", "*.*")

@@ -20,6 +20,7 @@ from ve_autotune.gui_controller import (
     ErrorMsg,
     LogController,
     SampleMsg,
+    dialog_options,
     format_preview_value,
 )
 from ve_autotune.tuning import TuneResult, run_tune
@@ -88,9 +89,9 @@ class App(tk.Tk):
         self._max_change_pct_var = tk.StringVar(value="25.0")
         self._update_lambda_var = tk.BooleanVar(value=False)
 
-        self._add_file_row(parent, 0, "Stary plik .msq:", self._in_msq_var, save=False)
-        self._add_file_row(parent, 1, "Plik logu .csv:", self._log_csv_var, save=False)
-        self._add_file_row(parent, 2, "Nowy plik .msq:", self._out_msq_var, save=True)
+        self._add_file_row(parent, 0, "Stary plik .msq:", self._in_msq_var, save=False, kind="msq")
+        self._add_file_row(parent, 1, "Plik logu .csv:", self._log_csv_var, save=False, kind="csv")
+        self._add_file_row(parent, 2, "Nowy plik .msq:", self._out_msq_var, save=True, kind="msq")
 
         options = ttk.Frame(parent)
         options.grid(row=3, column=0, columnspan=3, sticky="w", padx=8, pady=(8, 0))
@@ -111,15 +112,15 @@ class App(tk.Tk):
 
         self._tune_queue: queue.Queue = queue.Queue()
 
-    def _add_file_row(self, parent, row, label, var, *, save: bool) -> None:
+    def _add_file_row(self, parent, row, label, var, *, save: bool, kind: str) -> None:
         ttk.Label(parent, text=label).grid(row=row, column=0, sticky="w", padx=8, pady=4)
         ttk.Entry(parent, textvariable=var, width=48).grid(row=row, column=1, sticky="we", padx=4)
 
         def pick():
             path = (
-                filedialog.asksaveasfilename(defaultextension=".msq")
+                filedialog.asksaveasfilename(**dialog_options(kind))
                 if save
-                else filedialog.askopenfilename()
+                else filedialog.askopenfilename(**dialog_options(kind))
             )
             if path:
                 var.set(path)
@@ -221,8 +222,8 @@ class App(tk.Tk):
         )
         self._refresh_ports()
 
-        self._add_file_row(parent, 1, "Plik .ini:", self._ini_var, save=False)
-        self._add_file_row(parent, 2, "Plik wyjściowy .csv:", self._csv_out_var, save=True)
+        self._add_file_row(parent, 1, "Plik .ini:", self._ini_var, save=False, kind="ini")
+        self._add_file_row(parent, 2, "Plik wyjściowy .csv:", self._csv_out_var, save=True, kind="csv")
 
         self._start_button = ttk.Button(parent, text="Start", command=self._on_start_clicked)
         self._stop_button = ttk.Button(

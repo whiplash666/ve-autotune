@@ -139,3 +139,17 @@ def format_preview_value(key: str, value: float) -> str:
         return format_preview_lambda_afr(value)
     decimals = _PREVIEW_DECIMALS.get(key)
     return str(value) if decimals is None else f"{value:.{decimals}f}"
+
+
+_DIALOG_KINDS = {
+    "csv": (".csv", ("CSV", "*.csv")),
+    "msq": (".msq", ("MSQ", "*.msq")),
+    "ini": (".ini", ("INI", "*.ini")),
+}
+
+
+def dialog_options(kind: str) -> dict:
+    """Options for tkinter file dialogs: each file kind gets its own default extension and filter
+    (a save dialog shared by .msq and .csv rows used to append ".msq" to the CSV log)."""
+    extension, filetype = _DIALOG_KINDS[kind]
+    return {"defaultextension": extension, "filetypes": [filetype, ("Wszystkie pliki", "*.*")]}
