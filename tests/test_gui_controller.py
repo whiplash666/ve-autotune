@@ -197,3 +197,16 @@ def test_format_preview_shows_afr_next_to_lambda():
 
     assert format_preview_lambda_afr(1.5181) == "1.518  (AFR 22.3)"
     assert format_preview_lambda_afr(0.5003000000000001) == "0.500  (AFR 7.4)"
+
+
+def test_format_preview_value_rounds_each_channel_for_display():
+    from ve_autotune.gui_controller import format_preview_value
+
+    assert format_preview_value("RPMValue", 3501.4) == "3501"
+    assert format_preview_value("MAPValue", 101.06666666666666) == "101.1"
+    assert format_preview_value("TPSValue", 0.12) == "0.1"
+    assert format_preview_value("coolant", 13.530000000000001) == "13.5"
+    assert format_preview_value("intake", 13.62) == "13.6"
+    assert format_preview_value("VBatt", 12.706) == "12.71"
+    assert format_preview_value("lambdaValue", 1.5181) == "1.518  (AFR 22.3)"
+    assert format_preview_value("unknownChannel", 1.23456789) == "1.23456789"

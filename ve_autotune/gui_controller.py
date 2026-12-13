@@ -121,3 +121,21 @@ def lambda_to_afr(lambda_value: float, stoich: float = STOICH_GASOLINE) -> float
 
 def format_preview_lambda_afr(lambda_value: float) -> str:
     return f"{lambda_value:.3f}  (AFR {lambda_to_afr(lambda_value):.1f})"
+
+
+# Decimal places shown in the live preview per channel (display only; the CSV keeps full precision).
+_PREVIEW_DECIMALS = {
+    "RPMValue": 0,
+    "MAPValue": 1,
+    "TPSValue": 1,
+    "coolant": 1,
+    "intake": 1,
+    "VBatt": 2,
+}
+
+
+def format_preview_value(key: str, value: float) -> str:
+    if key == "lambdaValue":
+        return format_preview_lambda_afr(value)
+    decimals = _PREVIEW_DECIMALS.get(key)
+    return str(value) if decimals is None else f"{value:.{decimals}f}"
