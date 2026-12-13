@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=VE Autotune
+Comment=Logowanie z ECU rusEFI i korekta mapy VE/lambda
+Exec=@EXEC@
+Terminal=false
+Categories=Utility;Engineering;

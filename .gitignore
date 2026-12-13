@@ -5,3 +5,11 @@ __pycache__/
 dist/
 installer_out/
 build/
+build/
+.venv-linux/
+*.spec
+android/.gradle/
+android/local.properties
+android/build/
+android/app/build/
+*.apk
